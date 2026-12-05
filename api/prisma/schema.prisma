@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  STAFF
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  BOOKED
+  LOST
+}
+
+enum MessageDirection {
+  IN
+  OUT
+}
+
+enum MessageStatus {
+  DRAFT
+  APPROVED
+  SENT
+  REJECTED
+}
+
+enum FollowUpStatus {
+  PENDING
+  SENT
+  SKIPPED
+}
+
+enum KnowledgeType {
+  SERVICE
+  FAQ
+  HOURS
+}
+
+model Clinic {
+  id        String          @id @default(cuid())
+  name      String
+  tone      String          @default("warm, professional, concise")
+  createdAt DateTime        @default(now())
+  users     User[]
+  leads     Lead[]
+  knowledge KnowledgeItem[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  clinicId     String
+  clinic       Clinic   @relation(fields: [clinicId], references: [id])
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+
+  @@index([clinicId])
+}
+
+model Lead {
+  id          String     @id @default(cuid())
+  clinicId    String
+  clinic      Clinic     @relation(fields: [clinicId], references: [id])
+  name        String
+  email       String?
+  phone       String?
+  message     String
+  source      String     @default("web")
+  status      LeadStatus @default(NEW)
+  intent      String?
+  urgency     String?
+  score       Int?
+  summary     String?
+  aiCostUsd   Float?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  messages    Message[]
+  followUps   FollowUp[]
+  events      Event[]
+
+  @@index([clinicId, status])
+  @@index([clinicId, createdAt])
+}
+
+model Message {
+  id        String           @id @default(cuid())
+  leadId    String
+  lead      Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  direction MessageDirection
+  body      String           @default("")
+  aiDraft   String?
+  status    MessageStatus    @default(DRAFT)
+  approvedBy String?
+  sentAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([leadId])
+}
+
+model FollowUp {
+  id        String         @id @default(cuid())
+  leadId    String
+  lead      Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  step      Int
+  runAt     DateTime
+  status    FollowUpStatus @default(PENDING)
+  createdAt DateTime       @default(now())
+
+  @@index([leadId])
+  @@index([status, runAt])
+}
+
+model KnowledgeItem {
+  id        String        @id @default(cuid())
+  clinicId  String
+  clinic    Clinic        @relation(fields: [clinicId], references: [id])
+  type      KnowledgeType
+  title     String
+  content   String
+
+  @@index([clinicId, type])
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type      String
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([leadId])
+}
