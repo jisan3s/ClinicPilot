@@ -7,6 +7,10 @@ import { AppController } from './app.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { LeadsModule } from './leads/leads.module';
 import { FOLLOWUPS_QUEUE, LEADS_QUEUE } from './queues/queue.constants';
+import { AuthModule } from './auth/auth.module';
+import { EmailModule } from './email/email.module';
+import { FollowUpsModule } from './followups/followups.module';
+import { MessagesModule } from './messages/messages.module';
 
 @Module({
   imports: [
@@ -24,6 +28,10 @@ import { FOLLOWUPS_QUEUE, LEADS_QUEUE } from './queues/queue.constants';
     BullModule.registerQueue({ name: LEADS_QUEUE }, { name: FOLLOWUPS_QUEUE }),
     PrismaModule,
     LeadsModule,
+    AuthModule,
+    EmailModule,
+    FollowUpsModule,
+    MessagesModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

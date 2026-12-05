@@ -10,6 +10,7 @@ import { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { LEADS_QUEUE } from '../queues/queue.constants';
 import { CreateLeadDto } from './dto/create-lead.dto';
+import { FollowUpsService } from '../followups/followups.service';
 
 @Injectable()
 export class LeadsService {
@@ -17,6 +18,7 @@ export class LeadsService {
 
   constructor(
     private readonly db: PrismaService,
+    private readonly followUps: FollowUpsService,
     @InjectQueue(LEADS_QUEUE) private readonly leadsQueue: Queue,
   ) {}
 
@@ -79,9 +81,9 @@ export class LeadsService {
     });
   }
 
-  async findOne(id: string) {
-    const lead = await this.db.lead.findUnique({
-      where: { id },
+    async findOne(id: string, clinicId: string) {
+    const lead = await this.db.lead.findFirst({
+      where: { id, clinicId },
       include: {
         messages: { orderBy: { createdAt: 'asc' } },
         followUps: { orderBy: { runAt: 'asc' } },
@@ -90,5 +92,39 @@ export class LeadsService {
     });
     if (!lead) throw new NotFoundException('Lead not found');
     return lead;
+  }
+
+  async updateStatus(id: string, clinicId: string, status: LeadStatus, userId: string) {
+    const lead = await this.db.lead.findFirst({
+      where: { id, clinicId },
+      select: { id: true, status: true },
+    });
+    if (!lead) throw new NotFoundException('Lead not found');
+    if (lead.status === status) return lead;
+
+    const updated = await this.db.lead.update({ where: { id }, data: { status } });
+    await this.db.event.create({
+      data: { leadId: id, type: 'STATUS_CHANGED', meta: { from: lead.status, to: status, by: userId } },
+    });
+    if (status === 'BOOKED' || status === 'LOST') {
+      await this.followUps.cancelPending(id, `status_${status.toLowerCase()}`);
+    }
+    return updated;
+  }
+
+  // Staff records that the patient replied (inbound email parsing comes later).
+  async logReply(id: string, clinicId: string, body: string, userId: string) {
+    const lead = await this.db.lead.findFirst({ where: { id, clinicId }, select: { id: true } });
+    if (!lead) throw new NotFoundException('Lead not found');
+
+    await this.db.message.create({
+      // For incoming messages, status SENT just means "recorded".
+      data: { leadId: id, direction: 'IN', body, status: 'SENT', sentAt: new Date() },
+    });
+    await this.db.event.create({
+      data: { leadId: id, type: 'PATIENT_REPLIED', meta: { by: userId } },
+    });
+    const cancelled = await this.followUps.cancelPending(id, 'patient_replied');
+    return { ok: true, followUpsCancelled: cancelled };
   }
 }

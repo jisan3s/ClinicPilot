@@ -5,9 +5,10 @@ import { LEADS_QUEUE } from '../queues/queue.constants';
 import { LeadProcessor } from './lead.processor';
 import { LeadsController } from './leads.controller';
 import { LeadsService } from './leads.service';
+import { FollowUpsModule } from '../followups/followups.module';
 
 @Module({
-  imports: [BullModule.registerQueue({ name: LEADS_QUEUE }), AiModule],
+  imports: [BullModule.registerQueue({ name: LEADS_QUEUE }), AiModule, FollowUpsModule],
   controllers: [LeadsController],
   providers: [LeadsService, LeadProcessor],
 })
