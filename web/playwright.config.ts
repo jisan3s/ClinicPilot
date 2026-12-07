@@ -11,7 +11,7 @@ export default defineConfig({
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'anonymous',
-      testMatch: /login\.spec\.ts/,
+      testMatch: /(?:login|site)\.spec\.ts/,
       use: { browserName: 'chromium' },
     },
     {

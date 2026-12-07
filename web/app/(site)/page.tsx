@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Illustration } from "@/components/illustration";
-import { Cta, Hours, ServiceCards } from "@/components/shared";
-import { clinic, siteUrl } from "@/lib/clinic";
-import { pageMetadata } from "@/lib/metadata";
+import { Illustration } from "@/components/site/illustration";
+import { Cta, Hours, ServiceCards } from "@/components/site/shared";
+import { clinic, siteUrl } from "@/lib/site/clinic";
+import { pageMetadata } from "@/lib/site/metadata";
 export const metadata = pageMetadata(
   "Dental care, at your pace",
   "Meet Mintleaf Dental Clinic: explore our services, prices and opening hours, and send an appointment enquiry. Fictional demonstration clinic.",

@@ -1,7 +1,7 @@
-import { clinic, clinicpilotUrl, demoNotice } from "@/lib/clinic";
-import { pageMetadata } from "@/lib/metadata";
-import { Hours } from "@/components/shared";
-import { EnquiryFrame } from "@/components/enquiry-frame";
+import { clinic, demoNotice } from "@/lib/site/clinic";
+import { pageMetadata } from "@/lib/site/metadata";
+import { Hours } from "@/components/site/shared";
+import { LeadForm } from "@/components/lead-form";
 export const metadata = pageMetadata(
   "Contact & appointments",
   "View Mintleaf’s fictional contact details and opening hours, and send a synthetic appointment enquiry through ClinicPilot.",
@@ -35,6 +35,20 @@ export default function Contact() {
             </p>
           </section>
           <Hours />
+          <section
+            className="panel emergency-contact"
+            aria-labelledby="emergency-heading"
+          >
+            <h2 id="emergency-heading">Dental emergency?</h2>
+            <p>
+              Severe swelling, heavy bleeding or a knocked-out tooth need urgent
+              care. Call us or go to the nearest emergency department.
+            </p>
+            <p>
+              <a href={clinic.phoneHref}>{clinic.phone}</a> (fictional demo
+              number; for real emergencies, use your local emergency service).
+            </p>
+          </section>
         </div>
         <section className="form-section" aria-labelledby="enquiry-heading">
           <p className="eyebrow">Your first step</p>
@@ -44,14 +58,9 @@ export default function Contact() {
             few hours during opening hours.
           </p>
           <p className="demo-notice">{demoNotice}</p>
-          <EnquiryFrame baseUrl={clinicpilotUrl} />
-          <p className="small">
-            Form not loading?{" "}
-            <a href={`${clinicpilotUrl}/embed`}>
-              Open the enquiry form in its own page
-            </a>
-            .
-          </p>
+          <div className="site-form">
+            <LeadForm clinicId="mintleaf-demo" />
+          </div>
         </section>
       </div>
     </div>

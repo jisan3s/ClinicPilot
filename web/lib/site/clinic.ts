@@ -75,8 +75,5 @@ export const clinic = {
 export const demoNotice =
   "Demo website with fictional clinic and synthetic data. Do not enter real personal or medical information.";
 export const siteUrl = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001",
+  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 ).origin;
-export const clinicpilotUrl = (
-  process.env.NEXT_PUBLIC_CLINICPILOT_URL ?? "http://localhost:3000"
-).replace(/\/$/, "");

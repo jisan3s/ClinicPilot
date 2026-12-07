@@ -1,5 +1,5 @@
-import { Cta } from "@/components/shared";
-import { pageMetadata } from "@/lib/metadata";
+import { Cta } from "@/components/site/shared";
+import { pageMetadata } from "@/lib/site/metadata";
 export const metadata = pageMetadata(
   "About our clinic",
   "Get to know the story, approach to care and fictional dental team behind the Mintleaf Dental Clinic demonstration.",

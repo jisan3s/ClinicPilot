@@ -1,6 +1,6 @@
-import { services, faqs } from "@/lib/clinic";
-import { pageMetadata } from "@/lib/metadata";
-import { Cta } from "@/components/shared";
+import { services, faqs } from "@/lib/site/clinic";
+import { pageMetadata } from "@/lib/site/metadata";
+import { Cta } from "@/components/site/shared";
 export const metadata = pageMetadata(
   "Services & prices",
   "See all five Mintleaf dental services, with the same prices, descriptions and FAQs used by the ClinicPilot demo assistant.",

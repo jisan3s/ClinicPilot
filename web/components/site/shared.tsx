@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { clinic, hours, services } from "@/lib/clinic";
+import { clinic, hours, services } from "@/lib/site/clinic";
 
 export function Hours() {
   return (
@@ -57,9 +57,8 @@ export function EmergencyNotice() {
     <aside className="emergency" aria-label="Dental emergency">
       <div className="container">
         <strong>Dental emergency?</strong> Severe swelling, heavy bleeding or a
-        knocked-out tooth need urgent care. Call the number below or go to the
-        nearest emergency department.{" "}
-        <a href={clinic.phoneHref}>{clinic.phone}</a>
+        knocked-out tooth need urgent care. Call us or go to the nearest
+        emergency department. <a href={clinic.phoneHref}>{clinic.phone}</a>
         <span className="small">
           {" "}
           (fictional demo number; for real emergencies, use your local emergency

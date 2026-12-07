@@ -19,6 +19,9 @@ test('staff can review, edit and approve an AI draft', async ({ page }) => {
     await expect(page.getByRole('link', { name })).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 30_000 });
   await page.getByRole('link', { name }).click();
+  // Wait for streamed navigation to commit before polling with reloads.
+  await expect(page).toHaveURL(/\/leads\/[^/?]+$/);
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 
   const approve = page.getByRole('button', { name: 'Approve and send' });
   await expect(async () => {
