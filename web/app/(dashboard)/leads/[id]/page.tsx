@@ -23,7 +23,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     <div className="space-y-4">
       <AutoRefresh seconds={10} />
       <Link href="/leads" className="text-sm text-slate-500 hover:text-slate-900">← All leads</Link>
-
+      <div className="mb-3"></div>
       {lead.intent === 'emergency' && (
         <div role="alert" className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
           <strong>Possible emergency.</strong> Contact this patient by phone now

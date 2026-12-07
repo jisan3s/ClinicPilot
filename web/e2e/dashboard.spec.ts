@@ -58,3 +58,10 @@ test('the login cookie is httpOnly and hidden from page scripts', async ({ page,
   expect(cookie?.sameSite).toBe('Lax');
   expect(await page.evaluate(() => document.cookie)).not.toContain('cp_token');
 });
+
+test('signed-in staff visiting login from home return to the dashboard', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Staff login' }).click();
+  await expect(page).toHaveURL(/\/leads$/);
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
+});
