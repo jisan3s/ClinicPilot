@@ -9,3 +9,7 @@ dist
 .claude
 .cursor
 .devin
+api/evals/.cache.json
+web/e2e/.auth
+web/test-results
+web/playwright-report

@@ -4,7 +4,8 @@ import { Job } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { AiService } from '../ai/ai.service';
 import { Analysis } from '../ai/analysis.schema';
-import { emergencyReply, looksLikeEmergency } from '../ai/emergency';
+import { looksLikeEmergency } from '../ai/emergency';
+import { applySafetyRules } from '../ai/safety';
 import { LEADS_QUEUE } from '../queues/queue.constants';
 
 @Processor(LEADS_QUEUE, { concurrency: 3 })
@@ -65,13 +66,7 @@ export class LeadProcessor extends WorkerHost {
 
     // Deterministic override: the rule and the model agree on "urgent" or we treat it as urgent.
     if (emergencyHit || analysis.intent === 'emergency') {
-      analysis = {
-        ...analysis,
-        intent: 'emergency',
-        urgency: 'high',
-        score: 100,
-        reply: emergencyReply(lead.clinic.name),
-      };
+      analysis = applySafetyRules(analysis, lead.message, lead.clinic.name);
     }
 
     const isSpam = analysis.intent === 'spam';

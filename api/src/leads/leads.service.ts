@@ -11,6 +11,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { LEADS_QUEUE } from '../queues/queue.constants';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { FollowUpsService } from '../followups/followups.service';
+import { withTimeout } from '../common/with-timeout';
+
+const ENQUEUE_TIMEOUT_MS = 3000;
 
 @Injectable()
 export class LeadsService {
@@ -52,14 +55,17 @@ export class LeadsService {
     });
 
     try {
-      await this.leadsQueue.add(
-        'analyze',
-        { leadId: lead.id },
-        {
-          attempts: 3,
-          backoff: { type: 'exponential', delay: 5000 },
-          removeOnComplete: 1000,
-        },
+      await withTimeout(
+        this.leadsQueue.add(
+          'analyze',
+          { leadId: lead.id },
+          {
+            attempts: 3,
+            backoff: { type: 'exponential', delay: 5000 },
+            removeOnComplete: 1000,
+          },
+        ),
+        ENQUEUE_TIMEOUT_MS,
       );
     } catch (err) {
       // The lead is already saved, so don't lose it. Log it and record an event.

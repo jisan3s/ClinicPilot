@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import OpenAI from 'openai';
 import { KnowledgeItem } from '@prisma/client';
-import { Analysis, AnalysisSchema } from './analysis.schema';
+import { Analysis, parseAnalysis } from './analysis.schema';
 
 export interface AnalyzeInput {
   clinicName: string;
@@ -103,7 +103,7 @@ export class AiService {
     const first = await call([{ role: 'user', content: userContent }]);
     let analysis: Analysis;
     try {
-      analysis = this.parse(first);
+      analysis = parseAnalysis(first);
     } catch (err) {
       this.logger.warn(`Invalid model output, retrying once: ${(err as Error).message}`);
       const second = await call([
@@ -116,19 +116,10 @@ export class AiService {
             `Return ONLY one valid JSON object with the required keys. score must be an integer from 0 to 100.`,
         },
       ]);
-      analysis = this.parse(second); // throws if still invalid, so BullMQ retries
+      analysis = parseAnalysis(second); // throws if still invalid, so BullMQ retries
     }
 
     return { analysis, costUsd: this.cost(inTok, outTok), model: this.model };
-  }
-
-  private parse(raw: string): Analysis {
-    const start = raw.indexOf('{');
-    const end = raw.lastIndexOf('}');
-    if (start === -1 || end <= start) {
-      throw new Error('no JSON object in model output');
-    }
-    return AnalysisSchema.parse(JSON.parse(raw.slice(start, end + 1)));
   }
 
   private cost(inTok: number, outTok: number): number | null {

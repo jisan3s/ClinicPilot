@@ -9,3 +9,12 @@ export const AnalysisSchema = z.object({
 });
 
 export type Analysis = z.infer<typeof AnalysisSchema>;
+
+export function parseAnalysis(raw: string): Analysis {
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start === -1 || end <= start) {
+    throw new Error('no JSON object in model output');
+  }
+  return AnalysisSchema.parse(JSON.parse(raw.slice(start, end + 1)));
+}
