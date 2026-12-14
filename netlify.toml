@@ -6,5 +6,8 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Netlify detects Next.js and installs its adapter automatically.
+# Explicitly enable the adapter for manual source-snapshot deployments.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 # Set API_URL and NEXT_PUBLIC_SITE_URL in Netlify's environment settings.

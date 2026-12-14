@@ -88,15 +88,23 @@ Set `AUTO_REPLY_ENABLED=false` to require approval for all replies. For real AI,
 
 ## Deploy on Netlify
 
-The root [netlify.toml](netlify.toml) configures the web app: base directory `web`, build command `npm run build`, publish directory `.next`, and Node.js 22. Netlify automatically supplies its Next.js adapter; do not upload a static export.
+The root [netlify.toml](netlify.toml) configures the web app: base directory `web`, build command `npm run build`, publish directory `.next`, Node.js 22, and the Next.js adapter. Do not upload a static export.
 
 1. Host the NestJS API, PostgreSQL and Redis separately. The API needs a persistent Node.js process for BullMQ workers and Gmail polling. Apply migrations, seed the demo clinic, and check the API's `/health` endpoint.
-2. In Netlify, import `jisan3s/ClinicPilot` from GitHub and select `main`.
+2. Deploy manually with the official Netlify CLI. The existing project is `clinicpilot-mintleaf-demo`; its URL is https://clinicpilot-mintleaf-demo.netlify.app. It is private and requires Netlify access. GitHub is not connected.
 3. Set `API_URL` to the hosted API's HTTPS origin, without a trailing slash. Make it available to both builds and serverless functions. `localhost:4000` will not reach your computer from Netlify.
 4. Set `NEXT_PUBLIC_SITE_URL` to your final Netlify HTTPS URL, and set `WEB_ORIGIN` on the API to the same origin. Redeploy after changing these values.
 5. Verify a synthetic enquiry, staff login/logout, and the lead in the dashboard. Email and incoming replies also need the API's Gmail configuration.
 
 Only web configuration belongs in Netlify. Keep database credentials, `JWT_SECRET`, Gmail credentials and AI keys in the API host's environment. For an initial demo, use `AI_MOCK=true`, `EMAIL_MODE=log` and `GMAIL_INBOX_ENABLED=false` on the API.
+
+After signing in with `npx netlify-cli login`, update the existing site from the repository root with:
+
+```sh
+npx netlify-cli deploy --remote --prod --site 94a680fe-33e7-4eff-83d6-32db7ed2a9bb
+```
+
+Remote deployment uploads a source snapshot to Netlify's own repository for building; it does not grant GitHub access. Local environment files must remain ignored. Publishing the web app does not deploy the separate API, database or Redis.
 
 ## Technology and checks
 
