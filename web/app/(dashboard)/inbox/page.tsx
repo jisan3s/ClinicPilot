@@ -7,7 +7,6 @@ export const instant = false;
 interface InboxData {
   enabled: boolean;
   mailbox: {
-    account: string;
     lastSyncAt: string | null;
     lastError: string | null;
   } | null;
@@ -41,7 +40,7 @@ export default async function InboxPage() {
           Gmail sync {data.enabled ? "enabled" : "disabled"}
         </h2>
         <p className="mt-2 text-sm text-slate-600">
-          {data.mailbox?.account ?? "No mailbox connected"}
+          {data.mailbox ? "Clinic mailbox connected" : "No mailbox connected"}
         </p>
         <p className="mt-1 text-sm text-slate-600">
           Last successful sync:{" "}

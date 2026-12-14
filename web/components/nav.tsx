@@ -14,7 +14,7 @@ export function Nav({ role }: { role: string }) {
 
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/login');
+    router.replace('/');
     router.refresh();
   }
 
@@ -34,7 +34,7 @@ export function Nav({ role }: { role: string }) {
         </div>
         <div className="flex items-center gap-3 text-sm text-slate-500">
           <span className="rounded bg-slate-100 px-2 py-0.5 text-xs">{role.toLowerCase()}</span>
-          <button onClick={logout} className="hover:text-slate-900">Log out</button>
+          <button onClick={logout} className="cursor-pointer hover:text-slate-900">Log out</button>
         </div>
       </div>
     </header>
