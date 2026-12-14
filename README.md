@@ -86,6 +86,18 @@ Use a Google app password. Test replies from a separate patient address matching
 
 Set `AUTO_REPLY_ENABLED=false` to require approval for all replies. For real AI, set `AI_MOCK=false`, `OPENAI_API_KEY` and `AI_MODEL`; see [api/.env.example](api/.env.example). Never commit credentials.
 
+## Deploy on Netlify
+
+The root [netlify.toml](netlify.toml) configures the web app: base directory `web`, build command `npm run build`, publish directory `.next`, and Node.js 22. Netlify automatically supplies its Next.js adapter; do not upload a static export.
+
+1. Host the NestJS API, PostgreSQL and Redis separately. The API needs a persistent Node.js process for BullMQ workers and Gmail polling. Apply migrations, seed the demo clinic, and check the API's `/health` endpoint.
+2. In Netlify, import `jisan3s/ClinicPilot` from GitHub and select `main`.
+3. Set `API_URL` to the hosted API's HTTPS origin, without a trailing slash. Make it available to both builds and serverless functions. `localhost:4000` will not reach your computer from Netlify.
+4. Set `NEXT_PUBLIC_SITE_URL` to your final Netlify HTTPS URL, and set `WEB_ORIGIN` on the API to the same origin. Redeploy after changing these values.
+5. Verify a synthetic enquiry, staff login/logout, and the lead in the dashboard. Email and incoming replies also need the API's Gmail configuration.
+
+Only web configuration belongs in Netlify. Keep database credentials, `JWT_SECRET`, Gmail credentials and AI keys in the API host's environment. For an initial demo, use `AI_MOCK=true`, `EMAIL_MODE=log` and `GMAIL_INBOX_ENABLED=false` on the API.
+
 ## Technology and checks
 
 **Frontend:** Next.js, React, TypeScript and Tailwind CSS. **Backend:** NestJS, Prisma, PostgreSQL, Redis, BullMQ and OpenAI. Email uses Gmail SMTP/IMAP, with optional Resend sending.

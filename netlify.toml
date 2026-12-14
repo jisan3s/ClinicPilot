@@ -1,0 +1,10 @@
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Netlify detects Next.js and installs its adapter automatically.
+# Set API_URL and NEXT_PUBLIC_SITE_URL in Netlify's environment settings.
