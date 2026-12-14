@@ -14,6 +14,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const lead = await apiGet<LeadDetail>(`/leads/${id}`);
 
+  const reviewEvent = [...lead.events].reverse().find(e => ['REPLY_REVIEW_REQUIRED', 'AUTO_REPLY_FAILED', 'AI_FAILED'].includes(e.type));
+  const automaticIds = new Set(lead.events.filter(e => e.type === 'MESSAGE_AUTO_SENT').map(e => e.meta?.messageId));
   const drafts = lead.messages.filter((m) => m.direction === 'OUT' && m.status === 'DRAFT');
   const thread = lead.messages
     .filter((m) => m.status !== 'DRAFT' && m.status !== 'REJECTED')
@@ -32,7 +34,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       )}
       {lead.needsReview && (
         <div role="alert" className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          The AI analysis failed for this lead. Please review the message and reply manually.
+          <strong>Staff review required.</strong>{' '}
+          {reviewEvent?.meta?.reason ?? 'Review this enquiry and its saved reply before sending.'}
         </div>
       )}
 
@@ -87,7 +90,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
 
         <section className="space-y-4 lg:col-span-2">
           {drafts.map((d) => (
-            <DraftCard key={d.id} messageId={d.id} leadName={lead.name} leadEmail={lead.email}
+            <DraftCard reviewReason={d.reviewReason} key={d.id} messageId={d.id} leadName={lead.name} leadEmail={lead.email}
               initialText={d.body.trim() || d.aiDraft || ''} />
           ))}
 
@@ -102,7 +105,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                 <div key={m.id} className={`max-w-[85%] rounded-lg p-3 text-sm ${m.direction === 'OUT' ? 'ml-auto bg-blue-600 text-white' : 'bg-slate-100'}`}>
                   <p className="whitespace-pre-wrap">{m.body || m.aiDraft}</p>
                   <p className={`mt-1 text-xs ${m.direction === 'OUT' ? 'text-blue-100' : 'text-slate-500'}`}>
-                    {m.direction === 'OUT' ? 'Clinic' : lead.name} · {formatDateTime(m.sentAt ?? m.createdAt)}
+                    {m.direction === 'OUT' ? automaticIds.has(m.id) ? 'Clinic · sent automatically' : 'Clinic · sent by staff' : lead.name} · {formatDateTime(m.sentAt ?? m.createdAt)}
                   </p>
                 </div>
               ))}

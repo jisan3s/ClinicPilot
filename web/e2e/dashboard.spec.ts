@@ -65,3 +65,20 @@ test('signed-in staff visiting login from home return to the dashboard', async (
   await expect(page).toHaveURL(/\/leads$/);
   await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
 });
+
+
+test('staff can view Gmail sync status and the incoming reply review queue', async ({ page }) => {
+  await page.goto('/inbox');
+  await expect(page.getByRole('heading', { name: 'Email inbox', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Gmail sync status' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Needs manual review' })).toBeVisible();
+});
+
+
+test('home shows View Dashboard in the hero and header to signed-in staff', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.header').getByRole('link', { name: 'View Dashboard', exact: true })).toHaveAttribute('href', '/leads');
+  const actions = page.locator('.hero .actions');
+  await expect(actions.getByRole('link')).toHaveCount(1);
+  await expect(actions.getByRole('link', { name: 'View Dashboard', exact: true })).toHaveAttribute('href', '/leads');
+});

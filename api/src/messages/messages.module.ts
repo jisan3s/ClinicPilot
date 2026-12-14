@@ -8,5 +8,6 @@ import { MessagesService } from './messages.service';
   imports: [EmailModule, FollowUpsModule],
   controllers: [MessagesController],
   providers: [MessagesService],
+  exports: [MessagesService],
 })
 export class MessagesModule {}

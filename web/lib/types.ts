@@ -20,6 +20,8 @@ export interface Lead {
 
 export interface Message {
   id: string;
+  reviewReason?: string | null;
+  replyToId?: string | null;
   leadId: string;
   direction: 'IN' | 'OUT';
   body: string;
@@ -38,6 +40,7 @@ export interface FollowUp {
 
 export interface LeadEvent {
   id: string;
+  meta?: { reason?: string; messageId?: string };
   type: string;
   createdAt: string;
 }

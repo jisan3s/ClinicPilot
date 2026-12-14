@@ -46,7 +46,7 @@ export function Cta() {
           Have a question or a preferred appointment time? Send our team a note.
         </p>
       </div>
-      <Link className="button light" href="/contact">
+      <Link className="button light" href="/#enquiry">
         Book an appointment
       </Link>
     </section>

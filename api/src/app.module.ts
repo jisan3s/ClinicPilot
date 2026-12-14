@@ -1,3 +1,4 @@
+import { InboxModule } from './inbox/inbox.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
@@ -34,6 +35,7 @@ import { MetricsModule } from './metrics/metrics.module';
     FollowUpsModule,
     MessagesModule,
     MetricsModule,
+    InboxModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

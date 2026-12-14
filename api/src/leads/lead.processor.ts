@@ -1,3 +1,6 @@
+import { ConfigService } from '@nestjs/config';
+import { MessagesService } from '../messages/messages.service';
+import { decideReply } from '../ai/reply-policy';
 import { Logger } from '@nestjs/common';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
@@ -15,6 +18,8 @@ export class LeadProcessor extends WorkerHost {
   constructor(
     private readonly db: PrismaService,
     private readonly ai: AiService,
+    private readonly messages: MessagesService,
+    private readonly config: ConfigService,
   ) {
     super();
   }
@@ -54,7 +59,10 @@ export class LeadProcessor extends WorkerHost {
     } catch (err) {
       // For a possible emergency, never wait on a retry: use the rule-based result.
       if (!emergencyHit) throw err;
-      this.logger.error(`AI failed for emergency lead ${lead.id}, using rule fallback`, err as Error);
+      this.logger.error(
+        `AI failed for emergency lead ${lead.id}, using rule fallback`,
+        err as Error,
+      );
       analysis = {
         intent: 'emergency',
         urgency: 'high',
@@ -70,8 +78,32 @@ export class LeadProcessor extends WorkerHost {
     }
 
     const isSpam = analysis.intent === 'spam';
+    const decision = decideReply(
+      analysis,
+      lead.message,
+      lead.clinic.name,
+      knowledge,
+    );
+    const automatic =
+      !isSpam &&
+      decision.automatic &&
+      !!lead.email &&
+      this.config.get('AUTO_REPLY_ENABLED') === 'true';
+    const reviewReason = !lead.email
+      ? 'No email address is available. Contact the patient manually.'
+      : decision.automatic && !automatic
+        ? 'Automatic replies are disabled. Staff approval is required.'
+        : decision.reason;
+    const reply = automatic ? decision.reply! : analysis.reply;
 
-    await this.db.$transaction(async (tx) => {
+    const draft = await this.db.$transaction(async (tx) => {
+      // Claim analysis inside the transaction: duplicate queue jobs cannot each
+      // create an automatically sent reply.
+      const claimed = await tx.lead.updateMany({
+        where: { id: lead.id, score: null },
+        data: { score: analysis.score },
+      });
+      if (claimed.count === 0) return null;
       await tx.lead.update({
         where: { id: lead.id },
         data: {
@@ -80,22 +112,37 @@ export class LeadProcessor extends WorkerHost {
           score: analysis.score,
           summary: analysis.summary,
           aiCostUsd: costUsd,
-          needsReview: false,
+          needsReview: !isSpam,
           ...(isSpam ? { status: 'LOST' as const } : {}),
         },
       });
 
+      let draft = null;
       if (!isSpam) {
-        await tx.message.create({
+        draft = await tx.message.create({
           data: {
             leadId: lead.id,
             direction: 'OUT',
             body: '',
-            aiDraft: analysis.reply,
+            aiDraft: reply,
+            autoSendEligible: automatic,
+            reviewReason: automatic ? null : reviewReason,
             status: 'DRAFT',
           },
         });
       }
+
+      if (!isSpam)
+        await tx.event.create({
+          data: {
+            leadId: lead.id,
+            type: automatic ? 'AUTO_REPLY_PLANNED' : 'REPLY_REVIEW_REQUIRED',
+            meta: {
+              reason: automatic ? decision.reason : reviewReason,
+              messageId: draft!.id,
+            },
+          },
+        });
 
       await tx.event.create({
         data: {
@@ -111,7 +158,33 @@ export class LeadProcessor extends WorkerHost {
           },
         },
       });
+      return draft;
     });
+
+    if (automatic && draft) {
+      try {
+        await this.messages.sendAutomatic(draft.id, lead.clinicId);
+      } catch {
+        // Do not blindly retry an external send. Leave the saved message for
+        // staff to inspect, including any provider failure event.
+        await this.db.lead.update({
+          where: { id: lead.id },
+          data: { needsReview: true },
+        });
+        await this.db.event.create({
+          data: {
+            leadId: lead.id,
+            type: 'AUTO_REPLY_FAILED',
+            meta: {
+              messageId: draft.id,
+              reason:
+                'Automatic delivery could not be completed. Review the saved reply and delivery history before retrying.',
+            },
+          },
+        });
+        this.logger.warn(`Automatic reply requires review for lead ${lead.id}`);
+      }
+    }
   }
 
   // After the final failed attempt, make the problem visible to staff.
@@ -122,17 +195,25 @@ export class LeadProcessor extends WorkerHost {
     if (job.attemptsMade < maxAttempts) return;
 
     const leadId = job.data.leadId;
-    this.logger.error(`Lead ${leadId} failed after ${job.attemptsMade} attempts: ${err.message}`);
+    this.logger.error(
+      `Lead ${leadId} failed after ${job.attemptsMade} attempts: ${err.message}`,
+    );
     try {
       await this.db.lead.update({
         where: { id: leadId },
-        data: { needsReview: true, summary: 'AI analysis failed. Please review manually.' },
+        data: {
+          needsReview: true,
+          summary: 'AI analysis failed. Please review manually.',
+        },
       });
       await this.db.event.create({
         data: { leadId, type: 'AI_FAILED', meta: { error: err.message } },
       });
     } catch (e) {
-      this.logger.error(`Could not record failure for lead ${leadId}`, e as Error);
+      this.logger.error(
+        `Could not record failure for lead ${leadId}`,
+        e as Error,
+      );
     }
   }
 }

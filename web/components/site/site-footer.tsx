@@ -26,7 +26,7 @@ export function SiteFooter() {
         <div>
           <h2>Opening hours</h2>
           <p>{hours}</p>
-          <Link href="/contact">Plan your visit</Link>
+          <Link href="/#enquiry">Plan your visit</Link>
         </div>
       </div>
       <div className="container legal">

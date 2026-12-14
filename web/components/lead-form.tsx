@@ -1,8 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { apiCall } from '@/lib/client-api';
 
 export function LeadForm({ clinicId }: { clinicId: string }) {
+  const formId = useId();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,28 +42,28 @@ export function LeadForm({ clinicId }: { clinicId: string }) {
   return (
     <form onSubmit={onSubmit} className="space-y-3">
       <div>
-        <label htmlFor="name" className="mb-1 block text-sm font-medium">Your name</label>
-        <input id="name" name="name" required minLength={2} maxLength={80} className={input} />
+        <label htmlFor={`${formId}-name`} className="mb-1 block text-sm font-medium">Your name</label>
+        <input id={`${formId}-name`} name="name" required minLength={2} maxLength={80} className={input} />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="email" className="mb-1 block text-sm font-medium">Email</label>
-          <input id="email" name="email" type="email" className={input} />
+          <label htmlFor={`${formId}-email`} className="mb-1 block text-sm font-medium">Email</label>
+          <input id={`${formId}-email`} name="email" type="email" className={input} />
         </div>
         <div>
-          <label htmlFor="phone" className="mb-1 block text-sm font-medium">Phone</label>
-          <input id="phone" name="phone" type="tel" className={input} />
+          <label htmlFor={`${formId}-phone`} className="mb-1 block text-sm font-medium">Phone</label>
+          <input id={`${formId}-phone`} name="phone" type="tel" className={input} />
         </div>
       </div>
       <p className="text-xs text-slate-500">Please give at least an email or a phone number.</p>
       <div>
-        <label htmlFor="message" className="mb-1 block text-sm font-medium">How can we help?</label>
-        <textarea id="message" name="message" required minLength={5} maxLength={1000} rows={4} className={input} />
+        <label htmlFor={`${formId}-message`} className="mb-1 block text-sm font-medium">How can we help?</label>
+        <textarea id={`${formId}-message`} name="message" required minLength={5} maxLength={1000} rows={4} className={input} />
       </div>
       {/* Honeypot: hidden from people, bots tend to fill it in. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="website">Leave this empty</label>
-        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+        <label htmlFor={`${formId}-website`}>Leave this empty</label>
+        <input id={`${formId}-website`} name="website" tabIndex={-1} autoComplete="off" />
       </div>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <button type="submit" disabled={busy}

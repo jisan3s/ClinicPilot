@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { AuthAction } from "./auth-action";
 export function SiteHeader() {
   return (
     <header className="header">
@@ -13,15 +15,15 @@ export function SiteHeader() {
           </svg>
           Mintleaf<span>Dental</span>
         </Link>
-        <nav aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/services">Services</Link>
-          <Link href="/about">About</Link>
-          <Link href="/contact">Contact</Link>
-        </nav>
-        <Link className="button" href="/contact">
-          Book now
-        </Link>
+        <Suspense
+          fallback={
+            <Link className="button" href="/login">
+              Login
+            </Link>
+          }
+        >
+          <AuthAction />
+        </Suspense>
       </div>
     </header>
   );

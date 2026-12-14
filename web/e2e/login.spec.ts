@@ -25,3 +25,19 @@ test('an invalid session cookie still allows signing in', async ({ page, context
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 });
+
+
+test('the inbox remains private to authenticated clinic staff', async ({ page, request }) => {
+  await page.goto('/inbox');
+  await expect(page).toHaveURL(/\/login$/);
+  expect((await request.get('/api/proxy/inbox')).status()).toBe(401);
+});
+
+
+test('home shows Login in the hero and header to logged-out visitors', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.header').getByRole('link', { name: 'Login', exact: true })).toHaveAttribute('href', '/login');
+  const actions = page.locator('.hero .actions');
+  await expect(actions.getByRole('link')).toHaveCount(1);
+  await expect(actions.getByRole('link', { name: 'Login', exact: true })).toHaveAttribute('href', '/login');
+});

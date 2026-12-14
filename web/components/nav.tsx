@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 
 const links = [
   { href: '/leads', label: 'Leads' },
+  { href: '/inbox', label: 'Inbox' },
   { href: '/metrics', label: 'Metrics' },
 ];
 
@@ -19,7 +20,7 @@ export function Nav({ role }: { role: string }) {
 
   return (
     <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-6">
           <span className="font-semibold">ClinicPilot</span>
           <nav className="flex gap-4 text-sm">

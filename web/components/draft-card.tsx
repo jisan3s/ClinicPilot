@@ -5,12 +5,13 @@ import { apiCall } from '@/lib/client-api';
 
 interface Props {
   messageId: string;
+  reviewReason?: string | null;
   initialText: string;
   leadName: string;
   leadEmail: string | null;
 }
 
-export function DraftCard({ messageId, initialText, leadName, leadEmail }: Props) {
+export function DraftCard({ messageId, initialText, leadName, leadEmail, reviewReason }: Props) {
   const router = useRouter();
   const [text, setText] = useState(initialText);
   const [busy, setBusy] = useState<'send' | 'reject' | null>(null);
@@ -59,6 +60,7 @@ export function DraftCard({ messageId, initialText, leadName, leadEmail }: Props
         <h3 className="text-sm font-semibold">Draft reply, awaiting your approval</h3>
         <span className="text-xs text-slate-500">{leadEmail ? `To: ${leadEmail}` : 'No email on file'}</span>
       </div>
+      {reviewReason && <p className="mb-3 text-sm text-amber-900">{reviewReason}</p>}
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6}
         className="w-full rounded-md border border-slate-300 bg-white p-3 text-sm" />
       {!leadEmail && (

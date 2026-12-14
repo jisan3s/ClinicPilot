@@ -44,13 +44,15 @@ enum KnowledgeType {
 }
 
 model Clinic {
-  id        String          @id @default(cuid())
-  name      String
-  tone      String          @default("warm, professional, concise")
-  createdAt DateTime        @default(now())
-  users     User[]
-  leads     Lead[]
-  knowledge KnowledgeItem[]
+  id         String          @id @default(cuid())
+  name       String
+  tone       String          @default("warm, professional, concise")
+  createdAt  DateTime        @default(now())
+  users      User[]
+  leads      Lead[]
+  knowledge  KnowledgeItem[]
+  mailboxes  GmailMailbox[]
+  inboxItems InboxItem[]
 }
 
 model User {
@@ -92,16 +94,24 @@ model Lead {
 }
 
 model Message {
-  id        String           @id @default(cuid())
-  leadId    String
-  lead      Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  direction MessageDirection
-  body      String           @default("")
-  aiDraft   String?
-  status    MessageStatus    @default(DRAFT)
-  approvedBy String?
-  sentAt    DateTime?
-  createdAt DateTime         @default(now())
+  id               String           @id @default(cuid())
+  leadId           String
+  lead             Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  direction        MessageDirection
+  body             String           @default("")
+  aiDraft          String?
+  status           MessageStatus    @default(DRAFT)
+  emailMessageId   String?          @unique
+  emailSubject     String?
+  inReplyToEmailId String?
+  replyToId        String?          @unique
+  replyTo          Message?         @relation("EmailReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  reply            Message?         @relation("EmailReplies")
+  autoSendEligible Boolean          @default(false)
+  reviewReason     String?
+  approvedBy       String?
+  sentAt           DateTime?
+  createdAt        DateTime         @default(now())
 
   @@index([leadId])
 }
@@ -120,12 +130,12 @@ model FollowUp {
 }
 
 model KnowledgeItem {
-  id        String        @id @default(cuid())
-  clinicId  String
-  clinic    Clinic        @relation(fields: [clinicId], references: [id])
-  type      KnowledgeType
-  title     String
-  content   String
+  id       String        @id @default(cuid())
+  clinicId String
+  clinic   Clinic        @relation(fields: [clinicId], references: [id])
+  type     KnowledgeType
+  title    String
+  content  String
 
   @@index([clinicId, type])
 }
@@ -139,4 +149,45 @@ model Event {
   createdAt DateTime @default(now())
 
   @@index([leadId])
+}
+
+model GmailMailbox {
+  account     String    @id
+  clinicId    String
+  clinic      Clinic    @relation(fields: [clinicId], references: [id])
+  uidValidity String?
+  lastUid     BigInt    @default(0)
+  lastSyncAt  DateTime?
+  lastError   String?
+  lockToken   String?
+  lockedUntil DateTime?
+}
+
+enum InboxStatus {
+  MATCHED
+  REVIEW
+  DISMISSED
+}
+
+model InboxItem {
+  id                String      @id @default(cuid())
+  account           String
+  clinicId          String
+  clinic            Clinic      @relation(fields: [clinicId], references: [id])
+  uidValidity       String
+  uid               BigInt
+  emailMessageId    String?
+  sender            String
+  subject           String
+  body              String
+  reason            String?
+  status            InboxStatus
+  leadId            String?
+  incomingMessageId String?     @unique
+  processedAt       DateTime?
+  createdAt         DateTime    @default(now())
+
+  @@unique([account, uidValidity, uid])
+  @@unique([account, emailMessageId])
+  @@index([clinicId, status, createdAt])
 }

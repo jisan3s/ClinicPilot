@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { API_URL, COOKIE } from '@/lib/api';
 
 // Only these API areas can be reached from the browser through the proxy.
-const ALLOWED = new Set(['leads', 'messages', 'metrics']);
+const ALLOWED = new Set(['leads', 'messages', 'metrics', 'inbox']);
 
 async function handler(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;

@@ -63,6 +63,7 @@ jobs:
       PORT: '4000'
       JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
       AI_MOCK: 'true'
+      AUTO_REPLY_ENABLED: 'true'
       EMAIL_MODE: log
       WEB_ORIGIN: http://localhost:3000
       API_URL: http://localhost:4000
@@ -79,6 +80,7 @@ jobs:
           npm run build
           npx prisma migrate deploy
           npx prisma db seed
+          npm run test:inbox
       - name: Start API
         working-directory: api
         run: nohup npm run start:prod > api.log 2>&1 &
